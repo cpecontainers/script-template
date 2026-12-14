@@ -23,6 +23,7 @@
 #   firmware V      the firmware build
 #   state DIR       where files are kept (default /tmp/cpecontainers)
 #   check SECONDS   how often to look for a new manifest (default 86400)
+#   timeout SECONDS the longest a download may take (default 120)
 #
 # POSIX sh with busybox: nothing here needs bash.
 
@@ -37,11 +38,31 @@ STATE=$(conf state)
 STATE=${STATE:-/tmp/cpecontainers}
 CHECK=$(conf check)
 CHECK=${CHECK:-86400}
+TIMEOUT=$(conf timeout)
+TIMEOUT=${TIMEOUT:-120}
 mkdir -p "$STATE" && cd "$STATE" || exit 1
 
+# Runs a command and kills it after SECONDS. Not every HTTP client on
+# firmware can time out every stage of a request, and neither the loader
+# nor the app may wait forever.
+bounded() { # SECONDS COMMAND...
+    bt=$1; shift
+    ( exec "$@" ) &
+    bp=$!
+    (
+        trap 'kill "$bs" 2>/dev/null; exit 0' TERM
+        sleep "$bt" & bs=$!
+        wait "$bs" && kill "$bp" 2>/dev/null
+    ) &
+    bw=$!
+    wait "$bp"; brc=$?
+    kill "$bw" 2>/dev/null
+    return "$brc"
+}
+
 fetch() { # URL FILE
-    if command -v curl >/dev/null; then curl -fsS -m 120 -o "$2" "$1"
-    else wget -q -O "$2" "$1"; fi
+    if command -v curl >/dev/null; then bounded "$TIMEOUT" curl -fsS -m "$TIMEOUT" -o "$2" "$1"
+    else bounded "$TIMEOUT" wget -q -T "$TIMEOUT" -O "$2" "$1"; fi
 }
 
 sha256() {
@@ -114,7 +135,7 @@ start_app() { # DIR
 # nothing changed, so the running app is left alone.
 apply() {
     rm -f m m.sig m.p256
-    fetch "$MANIFEST" m || return 1
+    fetch "$MANIFEST" m || { log "manifest not fetched from $MANIFEST"; return 1; }
     fetch "$MANIFEST.sig" m.sig 2>/dev/null
     fetch "$MANIFEST.p256" m.p256 2>/dev/null
     verified m || { log "manifest signature does not check"; return 1; }

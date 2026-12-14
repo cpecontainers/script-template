@@ -124,6 +124,24 @@ run_item() {
     } >> body
 }
 
+# Runs a command and kills it after SECONDS. Not every HTTP client on
+# firmware can time out every stage of a request, and neither the loader
+# nor the app may wait forever.
+bounded() { # SECONDS COMMAND...
+    bt=$1; shift
+    ( exec "$@" ) &
+    bp=$!
+    (
+        trap 'kill "$bs" 2>/dev/null; exit 0' TERM
+        sleep "$bt" & bs=$!
+        wait "$bs" && kill "$bp" 2>/dev/null
+    ) &
+    bw=$!
+    wait "$bp"; brc=$?
+    kill "$bw" 2>/dev/null
+    return "$brc"
+}
+
 # Base64 of printable ASCII, in awk: firmware often has no base64 tool.
 b64() {
     awk -v s="$1" 'BEGIN {
@@ -145,11 +163,11 @@ AUTH="Authorization: Basic $(b64 "$DEVICE:$CREDENTIAL")"
 
 post() { # FILE
     if command -v curl >/dev/null; then
-        curl -fsS -m 30 -o /dev/null -H "$AUTH" --data-binary "@$1" "$REPORT"
+        bounded 60 curl -fsS -m 30 -o /dev/null -H "$AUTH" --data-binary "@$1" "$REPORT"
     elif command -v uclient-fetch >/dev/null; then
-        uclient-fetch -q -T 30 -O /dev/null --header="$AUTH" --post-file="$1" "$REPORT"
+        bounded 60 uclient-fetch -q -T 30 -O /dev/null --header="$AUTH" --post-file="$1" "$REPORT"
     else
-        wget -q -T 30 -O /dev/null --header="$AUTH" --post-file="$1" "$REPORT"
+        bounded 60 wget -q -T 30 -O /dev/null --header="$AUTH" --post-file="$1" "$REPORT"
     fi
 }
 
