@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:stable -s sh \
+            /mnt/loader/loader.sh /mnt/runner/runner.sh /mnt/isp/release.sh \
+            /mnt/tests/scenarios.sh /mnt/tests/run.sh
+      - name: Python
+        run: python3 -m py_compile receiver/receiver.py
+      # The loader, the runner and the receiver together under busybox,
+      # through every path the loader takes: start, refusals, fall back
+      # and the kill switch.
+      - name: End to end
+        run: sh tests/run.sh
+      - name: Size budget
+        run: |
+          # Bytes, as declared in app.yaml: what a gateway keeps in tmpfs.
+          budget=65536
+          for f in runner/runner.sh recipes/*.recipe; do
+            size=$(wc -c < "$f")
+            echo "$f $size"
+            [ "$size" -le "$budget" ] || { echo "::error::$f is over $budget bytes"; exit 1; }
+          done
