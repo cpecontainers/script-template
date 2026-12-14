@@ -6,7 +6,7 @@ metadata:
   name: example
   displayName: Script example
   license: Apache-2.0
-  description: Reports a gateway's load, memory, uptime and interface counters from a recipe. Replace with one sentence saying what the app does.
+  description: A sample app for gateways with no app runtime. It reports load, memory, uptime and interface counters from a recipe, sent as raw output to a receiver.
 spec:
   capability:
     category: example
