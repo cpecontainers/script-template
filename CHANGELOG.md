@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/cpecontainers/script-template/compare/v0.2.0...v0.2.1) (2026-12-14)
+
+
+### Fixed
+
+* declare 4 MB of memory, as measured on Broadcom firmware ([#8](https://github.com/cpecontainers/script-template/issues/8)) ([822f525](https://github.com/cpecontainers/script-template/commit/822f5258ed13ff0292379d7db0bdb7e4a05ca93a))
+
 ## [0.2.0](https://github.com/cpecontainers/script-template/compare/v0.1.1...v0.2.0) (2026-12-14)
 
 
