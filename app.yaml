@@ -20,7 +20,7 @@ spec:
   footprint:
     # Declared limits. Measured values belong in compatibility records.
     binaryBytesMax: 65536
-    memoryBytesMax: 2097152
+    memoryBytesMax: 4194304
     processes: 1
     persistentWrites: none
   requires:
