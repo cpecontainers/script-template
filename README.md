@@ -45,6 +45,11 @@ Tested end to end under busybox, every case in `tests/scenarios.sh`:
 - a recipe line holding a shell metacharacter. Commands run with their
   arguments as written, never through a shell.
 
+Every download and every report has a time limit that the scripts
+enforce themselves, since not every HTTP client on firmware can time out
+every stage of a request: the loader's `timeout` setting, 120 seconds by
+default, and 60 seconds for a report.
+
 A release that exits within a minute of starting is marked bad and the
 one before it put back. A manifest that names no file stops the app.
 Until the gateway's clock is set the loader checks nothing, since it

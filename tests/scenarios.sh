@@ -89,6 +89,26 @@ sleep 3; n=$(reports); sleep 6
 ok "a manifest with no file stops the app"
 
 kill "$LOADER"
+# A server that accepts and never answers: the loader gives up at its
+# timeout instead of waiting for ever.
+python3 -c '
+import socket, time
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("127.0.0.1", 18082)); s.listen(8)
+held = []
+while True:
+    c, _ = s.accept(); held.append(c)
+' &
+sleep 1
+sed -e 's#^manifest .*#manifest http://127.0.0.1:18082/manifest#' -e 's#^state .*#state '"$W"'/stuck#' loader.conf > stuck.conf
+echo "timeout 3" >> stuck.conf
+: > loader.log
+sh "$ROOT/loader/loader.sh" stuck.conf > loader.log 2>&1 &
+STUCK=$!
+wait_for 15 logged "manifest not fetched" || fail "a silent server held the loader"
+kill "$STUCK"
+ok "a server that never answers is given up at the timeout"
+
 # The runner refuses a recipe with a shell metacharacter.
 printf 'cpecontainers-recipe 1\nname bad\nrun x 60 5 uname -a;reboot\n' > bad.recipe
 printf 'recipe %s\nstate %s\n' "$W/bad.recipe" "$W/badstate" > bad.conf
