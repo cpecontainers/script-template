@@ -1,0 +1,11 @@
+cpecontainers-recipe 1
+name example
+# What any Linux gateway can report: its load, memory, uptime, and the
+# counters and link state of each network interface.
+each IF match /sys/class/net/* 4
+read loadavg 60 /proc/loadavg
+read uptime 60 /proc/uptime
+read net.dev 60 /proc/net/dev
+read meminfo 300 /proc/meminfo
+read carrier.${IF} 60 /sys/class/net/${IF}/carrier
+run uname 3600 5 uname -a
