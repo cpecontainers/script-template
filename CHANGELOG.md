@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/cpecontainers/script-template/compare/v0.1.0...v0.1.1) (2026-12-14)
+
+
+### Fixed
+
+* the listing describes the sample, not the template's placeholder ([#3](https://github.com/cpecontainers/script-template/issues/3)) ([7fb7bba](https://github.com/cpecontainers/script-template/commit/7fb7bbac5072f438a7f149c2dba17cb1dffda59d))
+
 ## 0.1.0 (2026-12-14)
 
 
