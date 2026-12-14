@@ -1,0 +1,45 @@
+# Where this app has been run, one record per firmware build.
+# The cpecontainers catalogue reads this file from the default branch.
+#
+# OpenWrt is the open stand-in: the app is for closed vendor firmware
+# with no app runtime, and each such firmware gets its own record when it
+# is run.
+apiVersion: cpecontainers.io/v1alpha1
+kind: CompatibilityRecords
+records:
+  - appVersion: 0.1.1
+    date: 2026-12-14
+    firmware:
+      name: OpenWrt
+      version: 24.10.8
+      build: r29233-443ec4032a
+      architecture: x86-64
+      target: emulated
+    executionEnvironment: none (the release's loader, busybox sh)
+    evidence:
+      tier: reproduced
+      harness: https://github.com/ispx-limited/cpe-labs
+    result: pass
+    measured:
+      # The largest resident size of the loader, the runner and its
+      # watchers, each a busybox sh process.
+      memoryBytes: 1076000
+    checks:
+      - name: signature
+        result: pass
+        note: The loader checked the manifest with usign against the only key installed, a usign public key.
+      - name: install
+        result: pass
+        note: The app and recipe were fetched with uclient-fetch, checked against the manifest's hashes and sizes, and started from tmpfs, 80 KB in all.
+      - name: report
+        result: pass
+        note: The example recipe's sections reached the release's receiver, gzip compressed, with each interface expanded by its each line.
+      - name: wifi-nl80211
+        result: pass
+        note: A recipe of iw commands read two virtual radios, an access point and a client associated to it, with station, survey, info, phy and regulatory sections.
+      - name: update
+        result: pass
+        note: A new manifest naming a different recipe was taken up by the running loader within a minute.
+      - name: kill-switch
+        result: pass
+        note: A manifest naming no file stopped the app; no process and no report followed.

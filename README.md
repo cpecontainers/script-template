@@ -58,20 +58,22 @@ closed firmware ships. Nothing below says how a given vendor's firmware
 will behave; each such firmware gets its own result when it is run.
 
 **OpenWrt 24.10.8** (x86-64, emulated in
-[cpe-labs](https://github.com/ispx-limited/cpe-labs)), using only the
-tools the firmware ships and nothing installed for the app, apart from
-the virtual radios the WiFi recipe reads:
+[cpe-labs](https://github.com/ispx-limited/cpe-labs)), release 0.1.1 as
+published, using only the tools the firmware ships, apart from the
+virtual radios the WiFi recipe reads:
 
 - the manifest checked with `usign`, the only key installed being a
   usign public key;
 - files fetched and reports sent with `uclient-fetch`, the reports
   compressed with `gzip`;
-- a recipe reading WiFi through `iw` on two virtual radios, one an
-  access point with the other associated to it, each interface found by
-  the recipe's `each` line;
-- a new release taken up by the running loader;
+- the example recipe, and then a recipe reading WiFi through `iw` on two
+  virtual radios, one an access point with the other associated to it,
+  taken up by the running loader as a new release;
+- a manifest naming no file stopped the app;
 - about 1 MB resident for each of the loader and the runner, both
-  busybox `sh`, and 84 KB in tmpfs.
+  busybox `sh`, and 80 KB in tmpfs.
+
+The record is in `compatibility.yaml`.
 
 **Alpine 3.20** (busybox `sh` and `wget`, `openssl`): everything in
 `tests/scenarios.sh`, in CI.
