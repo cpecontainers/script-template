@@ -87,10 +87,16 @@ verified() { # FILE
 
 field() { sed -n "s/^$1 //p" "$2" | head -n 1; }
 
+# MIPS kernels report mips or mips64 whatever the byte order, so the
+# order comes from the ELF header of the shell: byte 6 is 1 for little
+# endian and 2 for big endian.
+little_endian() { [ "$(head -c 6 /bin/sh | tail -c 1)" = "$(printf '\001')" ]; }
+
 platform() {
     case $(uname -m) in
         x86_64) echo linux/amd64 ;; aarch64) echo linux/arm64 ;;
-        armv7*) echo linux/arm/v7 ;; mips) echo linux/mips ;; mipsel) echo linux/mipsle ;;
+        armv7*) echo linux/arm/v7 ;;
+        mips | mips64) if little_endian; then echo "linux/$(uname -m)le"; else echo "linux/$(uname -m)"; fi ;;
         *) echo unknown ;;
     esac
 }
