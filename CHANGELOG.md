@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/cpecontainers/script-template/compare/v0.2.1...v0.2.2) (2026-12-16)
+
+
+### Fixed
+
+* a little-endian MIPS gateway is offered its own binary ([#10](https://github.com/cpecontainers/script-template/issues/10)) ([dee9df9](https://github.com/cpecontainers/script-template/commit/dee9df927fe6d81411f68e463f53a017a0839ea8))
+
 ## [0.2.1](https://github.com/cpecontainers/script-template/compare/v0.2.0...v0.2.1) (2026-12-14)
 
 
